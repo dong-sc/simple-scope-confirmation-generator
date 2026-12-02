@@ -70,3 +70,9 @@ export function isDeliverableItemEmpty(item: DeliverableItem): boolean {
 export function isClientMaterialItemEmpty(item: ClientMaterialItem): boolean {
   return allEmpty([item.name, item.description, item.dueDate, item.note]);
 }
+
+/** 刪除有內容的列表項目前先確認（docs/casework-design.md §5）。 */
+export function confirmRemoveItem(name: string): boolean {
+  const label = name.trim() ? `「${name.trim()}」` : '這一項';
+  return window.confirm(`刪除${label}？這一項的內容會清掉，無法復原。`);
+}

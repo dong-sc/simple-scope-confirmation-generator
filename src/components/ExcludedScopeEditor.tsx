@@ -2,7 +2,7 @@ import type {
   ExcludedScopeItem,
   ScopeConfirmationData,
 } from '../types/scopeConfirmation';
-import { createEmptyExcludedScopeItem } from '../utils/list';
+import { createEmptyExcludedScopeItem, confirmRemoveItem, isExcludedScopeItemEmpty } from '../utils/list';
 
 interface ExcludedScopeEditorProps {
   data: ScopeConfirmationData;
@@ -41,6 +41,10 @@ export function ExcludedScopeEditor({ data, onChange }: ExcludedScopeEditorProps
   }
 
   function removeItem(id: string) {
+    const target = data.excludedScopes.find((item) => item.id === id);
+    if (target && !isExcludedScopeItemEmpty(target) && !confirmRemoveItem(target.name)) {
+      return;
+    }
     const nextItems = data.excludedScopes.filter((item) => item.id !== id);
     onChange({
       ...data,
@@ -77,7 +81,7 @@ export function ExcludedScopeEditor({ data, onChange }: ExcludedScopeEditorProps
             <div className="item-card-header">
               <strong>不包含項目 {index + 1}</strong>
               <button
-                className="text-button danger"
+                className="button quiet danger small"
                 type="button"
                 onClick={() => removeItem(item.id)}
               >

@@ -2,7 +2,7 @@ import type {
   DeliverableItem,
   ScopeConfirmationData,
 } from '../types/scopeConfirmation';
-import { createEmptyDeliverableItem } from '../utils/list';
+import { createEmptyDeliverableItem, confirmRemoveItem, isDeliverableItemEmpty } from '../utils/list';
 
 interface DeliverablesEditorProps {
   data: ScopeConfirmationData;
@@ -27,6 +27,10 @@ export function DeliverablesEditor({ data, onChange }: DeliverablesEditorProps) 
   }
 
   function removeItem(id: string) {
+    const target = data.deliverables.find((item) => item.id === id);
+    if (target && !isDeliverableItemEmpty(target) && !confirmRemoveItem(target.name)) {
+      return;
+    }
     const nextItems = data.deliverables.filter((item) => item.id !== id);
     onChange({
       ...data,
@@ -48,7 +52,7 @@ export function DeliverablesEditor({ data, onChange }: DeliverablesEditorProps) 
             <div className="item-card-header">
               <strong>交付項目 {index + 1}</strong>
               <button
-                className="text-button danger"
+                className="button quiet danger small"
                 type="button"
                 onClick={() => removeItem(item.id)}
               >

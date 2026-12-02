@@ -1,5 +1,5 @@
 import type { ScopeConfirmationData, ScopeItem } from '../types/scopeConfirmation';
-import { createEmptyScopeItem } from '../utils/list';
+import { createEmptyScopeItem, confirmRemoveItem, isScopeItemEmpty } from '../utils/list';
 
 interface IncludedScopeEditorProps {
   data: ScopeConfirmationData;
@@ -24,6 +24,10 @@ export function IncludedScopeEditor({ data, onChange }: IncludedScopeEditorProps
   }
 
   function removeItem(id: string) {
+    const target = data.includedScopes.find((item) => item.id === id);
+    if (target && !isScopeItemEmpty(target) && !confirmRemoveItem(target.name)) {
+      return;
+    }
     const nextItems = data.includedScopes.filter((item) => item.id !== id);
     onChange({
       ...data,
@@ -45,7 +49,7 @@ export function IncludedScopeEditor({ data, onChange }: IncludedScopeEditorProps
             <div className="item-card-header">
               <strong>包含項目 {index + 1}</strong>
               <button
-                className="text-button danger"
+                className="button quiet danger small"
                 type="button"
                 onClick={() => removeItem(item.id)}
               >

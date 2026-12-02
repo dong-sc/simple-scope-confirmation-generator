@@ -1,49 +1,24 @@
-import { legalDisclaimer } from '../utils/defaultScopeConfirmation';
-
-const shortcuts = [
-  {
-    label: '報價單',
-    href: 'https://quote.donglinphoto.com/',
-    current: false,
-  },
-  {
-    label: '服務範圍確認',
-    href: 'https://scope.donglinphoto.com/',
-    current: true,
-  },
-  {
-    label: '請款單',
-    href: 'https://payment.donglinphoto.com/',
-    current: false,
-  },
-];
+const flow = ['填寫專案與雙方資料', '列出包含、不包含與交付', '確認修改規則、列印'];
 
 export function Header() {
   return (
-    <header className="site-header">
-      <div>
-        <p className="eyebrow">Dong Tools · Scope</p>
-        <h1>服務範圍確認單製作工具</h1>
-        <p className="intro">
-          一個給自由工作者與小型工作室使用的服務範圍確認單製作工具。開始工作前，先把服務內容、交付項目、修改次數、不包含範圍與額外需求處理方式整理清楚，降低後續溝通誤會。
-        </p>
-        <p className="desktop-hint">建議使用電腦版操作，填寫與預覽會更直覺。</p>
-        <nav className="header-tool-shortcuts" aria-label="其他接案文件工具">
-          {shortcuts.map((shortcut) => (
-            <a
-              aria-current={shortcut.current ? 'page' : undefined}
-              href={shortcut.href}
-              key={shortcut.href}
-            >
-              {shortcut.label}
-            </a>
-          ))}
-        </nav>
-      </div>
-      <div className="header-notes">
-        <p className="privacy-note">資料僅儲存在你的瀏覽器，不會上傳到任何伺服器。</p>
-        <p className="legal-note">{legalDisclaimer}</p>
-      </div>
+    <header className="cw-hero cw-shell">
+      <p className="cw-tool">
+        <img src="/identity/logo.svg" alt="" width="28" height="28" />
+        <span>Scope</span>
+      </p>
+      <h1>服務範圍確認</h1>
+      <p className="cw-lead">
+        開工前把服務內容、交付項目、修改次數與不包含的範圍寫清楚，列印或另存 PDF 請客戶確認。
+      </p>
+      <ol className="cw-flow" aria-label="使用步驟">
+        {flow.map((step, index) => (
+          <li key={step}>
+            <b>{String(index + 1).padStart(2, '0')}</b>
+            {step}
+          </li>
+        ))}
+      </ol>
     </header>
   );
 }

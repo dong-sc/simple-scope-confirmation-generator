@@ -1,10 +1,7 @@
-import type {
-  ClientMaterialItem,
-  DeliverableItem,
-  ExcludedScopeItem,
-  ScopeConfirmationData,
-  ScopeItem,
-} from '../types/scopeConfirmation';
+import type { ReactNode } from 'react';
+import type { ScopeConfirmationData } from '../types/scopeConfirmation';
+import { rocDate } from '../utils/date';
+import { legalDisclaimer } from '../utils/defaultScopeConfirmation';
 import {
   isClientMaterialItemEmpty,
   isDeliverableItemEmpty,
@@ -16,239 +13,248 @@ interface ScopeConfirmationPreviewProps {
   data: ScopeConfirmationData;
 }
 
-function DetailLine({ label, value }: { label: string; value: string }) {
+type PartyRow = { label: string; provider: string; client: string; always?: boolean };
+
+function NoteRow({ label, value }: { label: string; value: string }) {
   if (!value.trim()) {
     return null;
   }
 
   return (
-    <p>
-      <span>{label}</span>
-      {value}
-    </p>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value.trim()}</dd>
+    </div>
   );
 }
 
-function AlignedDetailLine({ label, value }: { label: string; value: string }) {
-  if (!value.trim()) {
-    return null;
-  }
-
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <p>
-      <span>{label}</span>
-      {value.trim()}
-    </p>
-  );
-}
-
-function TextBlock({ title, value }: { title: string; value: string }) {
-  if (!value.trim()) {
-    return null;
-  }
-
-  return (
-    <section className="preview-block">
-      <h3>{title}</h3>
-      <p className="multiline">{value}</p>
+    <section className="doc-section">
+      <h3 className="doc-section-title">{title}</h3>
+      {children}
     </section>
   );
 }
 
-function IncludedScopeList({ items }: { items: ScopeItem[] }) {
-  const visibleItems = items.filter((item) => !isScopeItemEmpty(item));
-  if (!visibleItems.length) {
+function ItemTable({
+  title,
+  headers,
+  rows,
+}: {
+  title: string;
+  headers: string[];
+  rows: { id: string; cells: string[] }[];
+}) {
+  if (!rows.length) {
     return null;
   }
 
   return (
-    <section className="preview-block">
-      <h3>包含服務項目</h3>
-      <ol className="preview-list">
-        {visibleItems.map((item) => (
-          <li key={item.id}>
-            <strong>{item.name || '未命名項目'}</strong>
-            <p>{item.description}</p>
-            <small>
-              {[item.quantity, item.note].filter((value) => value.trim()).join('｜')}
-            </small>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function ExcludedScopeList({ items }: { items: ExcludedScopeItem[] }) {
-  const visibleItems = items.filter((item) => !isExcludedScopeItemEmpty(item));
-  if (!visibleItems.length) {
-    return null;
-  }
-
-  return (
-    <section className="preview-block excluded-block">
-      <h3>不包含服務項目</h3>
-      <ol className="preview-list">
-        {visibleItems.map((item) => (
-          <li key={item.id}>
-            <strong>{item.name || '未命名項目'}</strong>
-            <p>{item.description}</p>
-            <small>{item.note}</small>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function DeliverableList({ items }: { items: DeliverableItem[] }) {
-  const visibleItems = items.filter((item) => !isDeliverableItemEmpty(item));
-  if (!visibleItems.length) {
-    return null;
-  }
-
-  return (
-    <section className="preview-block">
-      <h3>交付項目</h3>
+    <Section title={title}>
       <div className="preview-table-wrap">
-        <table className="preview-table">
+        <table className="doc-items">
           <thead>
             <tr>
-              <th>交付名稱</th>
-              <th>格式</th>
-              <th>數量</th>
-              <th>交付時間</th>
-              <th>備註</th>
+              {headers.map((header) => (
+                <th key={header}>{header}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {visibleItems.map((item) => (
-              <tr key={item.id}>
-                <td>{item.name || '-'}</td>
-                <td>{item.format || '-'}</td>
-                <td>{item.quantity || '-'}</td>
-                <td>{item.deliveryTime || '-'}</td>
-                <td>{item.note || '-'}</td>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                {row.cells.map((cell, index) => (
+                  <td key={headers[index]}>{cell.trim() || '-'}</td>
+                ))}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </section>
+    </Section>
   );
 }
 
-function ClientMaterialList({ items }: { items: ClientMaterialItem[] }) {
-  const visibleItems = items.filter((item) => !isClientMaterialItemEmpty(item));
-  if (!visibleItems.length) {
-    return null;
+export function ScopeConfirmationPreview({ data }: ScopeConfirmationPreviewProps) {
+  const title = data.title.trim() || '服務範圍確認單';
+  const { provider, client, revisionRules, timelinePaymentNote } = data;
+  const projectRows = [
+    ['專案名稱', data.projectName],
+    ['專案類型', data.projectType],
+    ['報價單號', data.relatedQuoteNumber],
+    ['預計開始', rocDate(timelinePaymentNote.startDate)],
+    ['預計完成', rocDate(timelinePaymentNote.endDate)],
+  ].filter(([, value]) => value.trim());
+  const projectCells: string[][][] = [];
+  for (let index = 0; index < projectRows.length; index += 2) {
+    projectCells.push(projectRows.slice(index, index + 2));
   }
+  const partyRows: PartyRow[] = [
+    { label: '公司名稱', provider: provider.company, client: client.company, always: true },
+    { label: '聯絡人', provider: provider.name, client: client.name, always: true },
+    { label: '統編', provider: provider.taxId, client: client.taxId },
+    { label: 'Email', provider: provider.email, client: client.email },
+    { label: '電話', provider: provider.phone, client: client.phone },
+    { label: '地址', provider: provider.address, client: client.address },
+    { label: '網站', provider: provider.website, client: client.website },
+  ].filter((row) => row.always || row.provider.trim() || row.client.trim());
+  const hasProjectNotes =
+    data.projectBackground.trim() || data.projectGoal.trim() || data.collaborationFocus.trim();
+  const issueDateText = rocDate(data.issueDate);
 
-  return (
-    <section className="preview-block">
-      <h3>客戶需提供資料</h3>
-      <ol className="preview-list">
-        {visibleItems.map((item) => (
-          <li key={item.id}>
-            <strong>{item.name || '未命名資料'}</strong>
-            <p>{item.description}</p>
-            <small>
-              {[item.dueDate, item.note].filter((value) => value.trim()).join('｜')}
-            </small>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-export function ScopeConfirmationPreview({
-  data,
-}: ScopeConfirmationPreviewProps) {
   return (
     <aside className="preview-pane" aria-label="服務範圍確認單預覽">
-      <article className="scope-preview">
-        <header className="preview-header">
-          <div>
-            <p className="preview-label">Scope Confirmation</p>
-            <h2>{data.title || '服務範圍確認單'}</h2>
-          </div>
-          <div className="preview-header-side">
-            {data.provider.logoImage ? (
-              <div className="preview-logo-box">
-                <img src={data.provider.logoImage} alt="Logo" />
+      <article className="scope-preview doc-sheet">
+        <div className="doc-body">
+          <header className="doc-head">
+            {provider.logoImage ? (
+              <div className="doc-logo">
+                <img src={provider.logoImage} alt="服務提供者 Logo" />
               </div>
             ) : null}
-            <div className="preview-meta">
-              <DetailLine label="編號" value={data.confirmationNumber} />
-              <DetailLine label="報價單" value={data.relatedQuoteNumber} />
-              <DetailLine label="專案" value={data.projectName} />
-              <DetailLine label="類型" value={data.projectType} />
-              <DetailLine label="確認日" value={data.issueDate} />
-              <DetailLine label="開始" value={data.timelinePaymentNote.startDate} />
-              <DetailLine label="完成" value={data.timelinePaymentNote.endDate} />
-            </div>
-          </div>
-        </header>
+            <h2 className={[...title].length <= 2 ? 'is-short' : undefined}>{title}</h2>
+            {data.confirmationNumber.trim() ? (
+              <p className="doc-no">編號 {data.confirmationNumber.trim()}</p>
+            ) : null}
+          </header>
 
-        <section className="preview-party-grid">
-          <div className="preview-party">
-            <h3>服務提供者</h3>
-            <strong>{data.provider.company || data.provider.name || '服務提供者'}</strong>
-            <AlignedDetailLine label="聯絡人" value={data.provider.name} />
-            <AlignedDetailLine label="公司名稱" value={data.provider.company} />
-            <AlignedDetailLine label="統編" value={data.provider.taxId} />
-            <AlignedDetailLine label="Email" value={data.provider.email} />
-            <AlignedDetailLine label="電話" value={data.provider.phone} />
-            <AlignedDetailLine label="地址" value={data.provider.address} />
-            <AlignedDetailLine label="網站" value={data.provider.website} />
-          </div>
-          <div className="preview-party">
-            <h3>客戶</h3>
-            <strong>{data.client.company || data.client.name || '客戶'}</strong>
-            <AlignedDetailLine label="聯絡人" value={data.client.name} />
-            <AlignedDetailLine label="公司名稱" value={data.client.company} />
-            <AlignedDetailLine label="統編" value={data.client.taxId} />
-            <AlignedDetailLine label="Email" value={data.client.email} />
-            <AlignedDetailLine label="電話" value={data.client.phone} />
-            <AlignedDetailLine label="地址" value={data.client.address} />
-            <AlignedDetailLine label="網站" value={data.client.website} />
-          </div>
-        </section>
+          <dl className="doc-dates">
+            {issueDateText ? (
+              <div>
+                <dt>確認日期</dt>
+                <dd>{issueDateText}</dd>
+              </div>
+            ) : null}
+          </dl>
 
-        <TextBlock title="專案背景" value={data.projectBackground} />
-        <TextBlock title="專案目標" value={data.projectGoal} />
-        <TextBlock title="本次合作重點" value={data.collaborationFocus} />
-        <IncludedScopeList items={data.includedScopes} />
-        <ExcludedScopeList items={data.excludedScopes} />
-        <DeliverableList items={data.deliverables} />
+          {projectCells.length ? (
+            <table className="doc-grid doc-project">
+              <tbody>
+                {projectCells.map((pair) => (
+                  <tr key={pair[0][0]}>
+                    {pair.map(([label, value]) => [
+                      <th className="doc-grid-label" scope="row" key={`${label}-label`}>
+                        {label}
+                      </th>,
+                      <td key={`${label}-value`} colSpan={pair.length === 1 ? 3 : undefined}>
+                        {value.trim()}
+                      </td>,
+                    ])}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
 
-        <section className="preview-block">
-          <h3>修改與變更規則</h3>
-          <p>包含修改次數：{data.revisionRules.includedRevisionCount || 0} 次</p>
-          <p className="multiline">{data.revisionRules.revisionScope}</p>
-          <p className="multiline">{data.revisionRules.extraRevisionPolicy}</p>
-          <p className="multiline">{data.revisionRules.changeRequestPolicy}</p>
-        </section>
+          <table className="doc-grid doc-parties">
+            <thead>
+              <tr>
+                <th className="doc-grid-label" scope="col">
+                  <span className="sr-only">欄位</span>
+                </th>
+                <th scope="col">服務提供者</th>
+                <th scope="col">客戶</th>
+              </tr>
+            </thead>
+            <tbody>
+              {partyRows.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  <td>{row.provider.trim()}</td>
+                  <td>{row.client.trim()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-        <ClientMaterialList items={data.clientMaterials} />
+          {hasProjectNotes ? (
+            <Section title="專案說明">
+              <dl className="doc-notes">
+                <NoteRow label="專案背景" value={data.projectBackground} />
+                <NoteRow label="專案目標" value={data.projectGoal} />
+                <NoteRow label="合作重點" value={data.collaborationFocus} />
+              </dl>
+            </Section>
+          ) : null}
 
-        <section className="preview-block">
-          <h3>時程與付款提醒</h3>
-          <DetailLine label="重要里程碑" value={data.timelinePaymentNote.milestones} />
-          <p>
-            <span>需先付款 / 訂金確認後開始</span>
-            {data.timelinePaymentNote.requiresDepositBeforeStart ? '是' : '否'}
-          </p>
-          <p className="multiline">{data.timelinePaymentNote.paymentReminder}</p>
-        </section>
+          <ItemTable
+            title="包含服務項目"
+            headers={['項目', '說明', '數量', '備註']}
+            rows={data.includedScopes
+              .filter((item) => !isScopeItemEmpty(item))
+              .map((item) => ({
+                id: item.id,
+                cells: [item.name || '未命名項目', item.description, item.quantity, item.note],
+              }))}
+          />
+          <ItemTable
+            title="不包含服務項目"
+            headers={['項目', '說明', '備註']}
+            rows={data.excludedScopes
+              .filter((item) => !isExcludedScopeItemEmpty(item))
+              .map((item) => ({
+                id: item.id,
+                cells: [item.name || '未命名項目', item.description, item.note],
+              }))}
+          />
+          <ItemTable
+            title="交付項目"
+            headers={['交付名稱', '格式', '數量', '交付時間', '備註']}
+            rows={data.deliverables
+              .filter((item) => !isDeliverableItemEmpty(item))
+              .map((item) => ({
+                id: item.id,
+                cells: [item.name, item.format, item.quantity, item.deliveryTime, item.note],
+              }))}
+          />
 
-        <TextBlock title="補充備註" value={data.notes} />
-        <TextBlock title="確認文字" value={data.confirmationText} />
-        <section className="preview-block legal-disclaimer">
-          <h3>法律邊界提示</h3>
-          <p>{data.legalDisclaimer}</p>
-        </section>
+          <Section title="修改與變更規則">
+            <dl className="doc-notes">
+              <NoteRow
+                label="包含修改"
+                value={`${revisionRules.includedRevisionCount || 0} 次`}
+              />
+              <NoteRow label="修改範圍" value={revisionRules.revisionScope} />
+              <NoteRow label="額外修改" value={revisionRules.extraRevisionPolicy} />
+              <NoteRow label="變更需求" value={revisionRules.changeRequestPolicy} />
+            </dl>
+          </Section>
+
+          <ItemTable
+            title="客戶需提供資料"
+            headers={['資料名稱', '說明', '提供期限', '備註']}
+            rows={data.clientMaterials
+              .filter((item) => !isClientMaterialItemEmpty(item))
+              .map((item) => ({
+                id: item.id,
+                cells: [item.name || '未命名資料', item.description, item.dueDate, item.note],
+              }))}
+          />
+
+          <Section title="時程與付款提醒">
+            <dl className="doc-notes">
+              <NoteRow label="重要里程碑" value={timelinePaymentNote.milestones} />
+              <NoteRow
+                label="先付訂金"
+                value={
+                  timelinePaymentNote.requiresDepositBeforeStart
+                    ? '是，付款或訂金確認後開始'
+                    : '否'
+                }
+              />
+              <NoteRow label="付款提醒" value={timelinePaymentNote.paymentReminder} />
+              <NoteRow label="補充備註" value={data.notes} />
+            </dl>
+          </Section>
+
+          {data.confirmationText.trim() ? (
+            <p className="doc-confirm">{data.confirmationText.trim()}</p>
+          ) : null}
+          {issueDateText ? <p className="doc-date">{rocDate(data.issueDate, true)}</p> : null}
+        </div>
+
+        <p className="doc-foot">{data.legalDisclaimer.trim() || legalDisclaimer}</p>
       </article>
     </aside>
   );

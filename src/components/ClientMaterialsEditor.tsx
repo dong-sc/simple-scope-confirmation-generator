@@ -2,7 +2,7 @@ import type {
   ClientMaterialItem,
   ScopeConfirmationData,
 } from '../types/scopeConfirmation';
-import { createEmptyClientMaterialItem } from '../utils/list';
+import { createEmptyClientMaterialItem, confirmRemoveItem, isClientMaterialItemEmpty } from '../utils/list';
 
 interface ClientMaterialsEditorProps {
   data: ScopeConfirmationData;
@@ -30,6 +30,10 @@ export function ClientMaterialsEditor({
   }
 
   function removeItem(id: string) {
+    const target = data.clientMaterials.find((item) => item.id === id);
+    if (target && !isClientMaterialItemEmpty(target) && !confirmRemoveItem(target.name)) {
+      return;
+    }
     const nextItems = data.clientMaterials.filter((item) => item.id !== id);
     onChange({
       ...data,
@@ -53,7 +57,7 @@ export function ClientMaterialsEditor({
             <div className="item-card-header">
               <strong>資料 {index + 1}</strong>
               <button
-                className="text-button danger"
+                className="button quiet danger small"
                 type="button"
                 onClick={() => removeItem(item.id)}
               >
