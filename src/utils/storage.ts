@@ -1,13 +1,16 @@
 import type { ScopeConfirmationData } from '../types/scopeConfirmation';
+import { getTodayString } from './date';
 import { createDefaultScopeConfirmationData } from './defaultScopeConfirmation';
+import { createId, createPersistence, type DocumentAdapter } from './documentStore';
 
-const storageKey = 'simple-scope-confirmation-generator.scope-data';
+// 服務範圍確認單的文件清單設定（docs/casework-design.md §7）。共用邏輯在 documentStore.ts。
+export const STORAGE_KEY = 'dong-tools:scope:v2';
+export const LEGACY_STORAGE_KEY = 'simple-scope-confirmation-generator.scope-data';
 
-// Do not let mount autosave overwrite a draft that could not be read.
-let preserveUnreadDraft = false;
-let expectedStoredValue: string | null | undefined;
+export type ToolDocument = ScopeConfirmationData;
 
-function normalizeScopeConfirmationData(value: unknown): ScopeConfirmationData {
+/** 第一階段的單份草稿：補齊欄位，並沿用當時的舊資料規則。 */
+function migrateLegacy(value: unknown): ScopeConfirmationData {
   const fallback = createDefaultScopeConfirmationData();
 
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -49,48 +52,36 @@ function normalizeScopeConfirmationData(value: unknown): ScopeConfirmationData {
   };
 }
 
-export function loadScopeConfirmationData(): ScopeConfirmationData {
-  try {
-    const storedValue = localStorage.getItem(storageKey);
-    expectedStoredValue = storedValue;
-    if (!storedValue) {
-      return createDefaultScopeConfirmationData();
-    }
+const withNewIds = <T extends { id: string }>(items: T[]): T[] =>
+  items.map((item) => ({ ...item, id: createId() }));
 
-    return normalizeScopeConfirmationData(JSON.parse(storedValue));
-  } catch {
-    preserveUnreadDraft = true;
-    return createDefaultScopeConfirmationData();
-  }
-}
+export const documentAdapter: DocumentAdapter<ScopeConfirmationData> = {
+  format: 'dong-tools-scope',
+  storageKey: STORAGE_KEY,
+  legacyStorageKey: LEGACY_STORAGE_KEY,
+  noun: '服務範圍確認單',
+  counterpartyFallback: '未填客戶',
+  ownParty: '服務提供者',
+  createBlank: createDefaultScopeConfirmationData,
+  migrateLegacy,
+  rules: {
+    images: ['provider.logoImage'],
+  },
+  dateOf: (doc) => doc.issueDate,
+  counterpartyOf: (doc) => doc.client.company.trim() || doc.client.name.trim(),
+  // 我方資料：服務提供者的名稱、聯絡資訊與 Logo。
+  carryOver: (from, blank) => ({ ...blank, provider: { ...from.provider } }),
+  prepareDuplicate: (doc) => ({
+    ...doc,
+    issueDate: getTodayString(),
+    confirmationNumber: '',
+    includedScopes: withNewIds(doc.includedScopes),
+    excludedScopes: withNewIds(doc.excludedScopes),
+    deliverables: withNewIds(doc.deliverables),
+    clientMaterials: withNewIds(doc.clientMaterials),
+  }),
+  // 沒有簽名影像或帳號，匯出前不需要另外提醒。
+  sensitiveNotice: () => '',
+};
 
-export function saveScopeConfirmationData(data: ScopeConfirmationData): boolean {
-  if (preserveUnreadDraft) return false;
-
-  try {
-    // Best-effort conflict detection; localStorage has no atomic compare-and-swap.
-    if (localStorage.getItem(storageKey) !== expectedStoredValue) {
-      preserveUnreadDraft = true;
-      return false;
-    }
-    const serialized = JSON.stringify(data);
-    localStorage.setItem(storageKey, serialized);
-    expectedStoredValue = serialized;
-    return true;
-  } catch {
-    // Keep the current document usable when browser storage is unavailable or full.
-    return false;
-  }
-}
-
-export function clearScopeConfirmationData(): ScopeConfirmationData {
-  // An explicit reset authorizes replacing an unread draft.
-  preserveUnreadDraft = false;
-  try {
-    localStorage.removeItem(storageKey);
-    expectedStoredValue = null;
-  } catch {
-    // Reset the in-memory document even when browser storage is unavailable.
-  }
-  return createDefaultScopeConfirmationData();
-}
+export const documentPersistence = createPersistence(documentAdapter);
