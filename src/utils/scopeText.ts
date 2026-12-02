@@ -5,6 +5,7 @@ import {
   isExcludedScopeItemEmpty,
   isScopeItemEmpty,
 } from './list';
+import { rocDate } from './date';
 
 function optionalLine(label: string, value: string): string[] {
   return value.trim() ? [`${label}：${value.trim()}`] : [];
@@ -32,9 +33,9 @@ export function generateScopeConfirmationPlainText(
     ...optionalLine('對應報價單編號', data.relatedQuoteNumber),
     ...optionalLine('專案名稱', data.projectName),
     ...optionalLine('專案類型', data.projectType),
-    `確認日期：${data.issueDate}`,
-    ...optionalLine('預計開始日期', data.timelinePaymentNote.startDate),
-    ...optionalLine('預計完成日期', data.timelinePaymentNote.endDate),
+    `確認日期：${rocDate(data.issueDate) || data.issueDate}`,
+    ...optionalLine('預計開始日期', rocDate(data.timelinePaymentNote.startDate)),
+    ...optionalLine('預計完成日期', rocDate(data.timelinePaymentNote.endDate)),
     '',
     '服務提供者',
     ...optionalLine('聯絡人', data.provider.name),

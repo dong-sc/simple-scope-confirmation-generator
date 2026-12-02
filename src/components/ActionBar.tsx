@@ -1,31 +1,22 @@
 interface ActionBarProps {
-  copyMessage: string;
-  onClear: () => void;
+  statusMessage: string;
   onCopyText: () => void;
   onPrint: () => void;
 }
 
-export function ActionBar({
-  copyMessage,
-  onClear,
-  onCopyText,
-  onPrint,
-}: ActionBarProps) {
+export function ActionBar({ statusMessage, onCopyText, onPrint }: ActionBarProps) {
   return (
-    <div className="action-bar">
-      <button className="button secondary" type="button" onClick={onClear}>
-        清空表單
-      </button>
-      <div className="action-group">
+    <div className="cw-toolbar" role="toolbar" aria-label="服務範圍確認單操作">
+      <div className="cw-toolbar-group">
+        <button className="button primary" type="button" onClick={onPrint}>
+          列印／另存 PDF
+        </button>
         <button className="button" type="button" onClick={onCopyText}>
           複製文字版
         </button>
-        <button className="button primary" type="button" onClick={onPrint}>
-          列印 / 另存 PDF
-        </button>
       </div>
-      <span className="copy-message" role="status" aria-live="polite">
-        {copyMessage}
+      <span className="cw-toolbar-status" role="status" aria-live="polite">
+        {statusMessage}
       </span>
     </div>
   );

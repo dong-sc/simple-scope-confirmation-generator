@@ -3,11 +3,13 @@ import { ActionBar } from './components/ActionBar';
 import { AuthorPromoSection } from './components/AuthorPromoSection';
 import { CaseworkBar } from './components/CaseworkBar';
 import { DongToolsBar } from './components/DongToolsBar';
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { PrivacyNote } from './components/PrivacyNote';
 import { ScopeConfirmationForm } from './components/ScopeConfirmationForm';
 import { ScopeConfirmationPreview } from './components/ScopeConfirmationPreview';
 import { SupportSection } from './components/SupportSection';
-import { VisitorCounter } from './components/VisitorCounter';
+import { ToolGuide } from './components/ToolGuide';
 import type { ScopeConfirmationData } from './types/scopeConfirmation';
 import {
   clearScopeConfirmationData,
@@ -16,6 +18,9 @@ import {
 } from './utils/storage';
 import { generateScopeConfirmationPlainText } from './utils/scopeText';
 import { showCaseworkNext } from './utils/casework';
+
+const clearConfirmMessage =
+  '要清除這個瀏覽器裡保存的服務範圍確認單資料嗎？\n\n目前填寫的內容與 Logo 都會刪除，並恢復成預設內容；清除後無法復原。\n不會影響 Dong Tools 其他工具的資料。';
 
 function getPrintableTitle(title: string): string {
   const normalizedTitle = title.trim() || '服務範圍確認單';
@@ -28,26 +33,39 @@ export default function App() {
   const [scopeData, setScopeData] = useState<ScopeConfirmationData>(() =>
     loadScopeConfirmationData(),
   );
-  const [copyMessage, setCopyMessage] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
   const [draftSaved, setDraftSaved] = useState(true);
+  // 建置時預先輸出的靜態表單在讀回本機草稿前不能操作。
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    document.getElementById('root')?.removeAttribute('inert');
+    setReady(true);
   }, []);
 
   useEffect(() => {
     setDraftSaved(saveScopeConfirmationData(scopeData));
   }, [scopeData]);
 
-  function handleClear() {
+  function showStatus(message: string) {
+    setStatusMessage(message);
+    window.setTimeout(() => setStatusMessage(''), 2200);
+  }
+
+  function handleClearStorage() {
+    if (!window.confirm(clearConfirmMessage)) {
+      return;
+    }
     setScopeData(clearScopeConfirmationData());
-    setCopyMessage('');
+    showStatus('已清除本機紀錄');
   }
 
   async function handleCopyText() {
-    await navigator.clipboard.writeText(generateScopeConfirmationPlainText(scopeData));
-    setCopyMessage('已複製文字版確認內容');
-    window.setTimeout(() => setCopyMessage(''), 2200);
+    try {
+      await navigator.clipboard.writeText(generateScopeConfirmationPlainText(scopeData));
+      showStatus('已複製文字版確認內容');
+    } catch {
+      showStatus('無法複製，請改用列印／另存 PDF');
+    }
   }
 
   function handlePrint() {
@@ -70,29 +88,31 @@ export default function App() {
       <DongToolsBar />
       <CaseworkBar />
       <Header />
-      <main className="app-shell">
-        <section className="workspace" aria-label="服務範圍確認單製作工作區">
+      <main className="app-shell cw-shell">
+        <PrivacyNote />
+        <section className="workspace" aria-label="服務範圍確認單製作工作區" inert={!ready}>
+          <ActionBar
+            statusMessage={statusMessage}
+            onCopyText={handleCopyText}
+            onPrint={handlePrint}
+          />
           <div className="form-pane">
             {!draftSaved && (
-              <p role="alert">
-                草稿未能讀取或儲存，或已在其他分頁變更；此頁不會覆寫原有儲存內容。目前仍可編輯與匯出，但關閉頁面後本次變更可能遺失；請先匯出或列印。若要捨棄原草稿並重新儲存，請按「清空表單」。
+              <p className="cw-note" role="alert">
+                <b>這次的修改沒有保存。</b>
+                草稿未能讀取或儲存，或已在其他分頁變更；此頁不會覆寫原有儲存內容。目前仍可編輯與輸出，但關閉頁面後本次變更可能遺失，請先列印或複製文字版。若要捨棄原草稿並重新保存，請按頁尾的「清除此工具的本機紀錄」。
               </p>
             )}
-            <ActionBar
-              copyMessage={copyMessage}
-              onClear={handleClear}
-              onCopyText={handleCopyText}
-              onPrint={handlePrint}
-            />
-            <div data-casework-next />
             <ScopeConfirmationForm data={scopeData} onChange={setScopeData} />
           </div>
           <ScopeConfirmationPreview data={scopeData} />
         </section>
+        <div data-casework-next />
+        <ToolGuide />
         <SupportSection />
         <AuthorPromoSection />
-        <VisitorCounter />
       </main>
+      <Footer saved={draftSaved} onClearStorage={handleClearStorage} />
     </>
   );
 }

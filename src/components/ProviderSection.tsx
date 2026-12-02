@@ -128,7 +128,7 @@ export function ProviderSection({ data, onChange }: ProviderSectionProps) {
                 )}
               </div>
               <button
-                className="text-button danger"
+                className="button quiet danger small"
                 type="button"
                 disabled={!data.provider.logoImage}
                 onClick={() => updateProvider({ logoImage: '' })}

@@ -38,6 +38,6 @@ export function VisitorCounter() {
   }
 
   return (
-    <p className="visitor-counter">{`🛡️ 已擋下 ${count.toLocaleString()} 次「這個順便幫我用一下」`}</p>
+    <p className="visitor-counter">{`已擋下 ${count.toLocaleString()} 次「這個順便幫我用一下」`}</p>
   );
 }
