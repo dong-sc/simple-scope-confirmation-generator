@@ -17,14 +17,8 @@ import { ToolGuide } from './components/ToolGuide';
 import { useDocumentStore } from './hooks/useDocumentStore';
 import { showCaseworkNext } from './utils/casework';
 import { generateScopeConfirmationPlainText } from './utils/scopeText';
+import { documentFileName } from './utils/fileName';
 import { documentAdapter } from './utils/storage';
-
-function getPrintableTitle(title: string): string {
-  const normalizedTitle = title.trim() || '服務範圍確認單';
-  const safeTitle = normalizedTitle.replace(/[\\/:*?"<>|]/g, '-');
-
-  return `${safeTitle}_服務範圍確認單`;
-}
 
 export default function App() {
   const documents = useDocumentStore();
@@ -50,7 +44,7 @@ export default function App() {
     if (!active) return;
     const originalTitle = document.title;
 
-    document.title = getPrintableTitle(active.title);
+    document.title = documentFileName(active);
 
     const restoreTitle = () => {
       document.title = originalTitle;
