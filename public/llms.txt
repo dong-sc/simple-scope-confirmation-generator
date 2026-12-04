@@ -1,0 +1,14 @@
+# 服務範圍確認單製作工具
+
+> Dong Lin Photo（楊東霖攝影）免費提供的服務範圍確認單製作工具。在瀏覽器裡執行，不需註冊，填寫的資料不會上傳。
+
+網址：https://scope.donglinphoto.com/
+
+開始接案工作前，把服務包含與不包含的項目、交付內容、修改次數與規則、時程，以及客戶需要提供的資料整理成一份確認單，即時預覽後列印、另存 PDF 或複製文字版，給雙方溝通確認。確認單用於溝通專案範圍，不是正式合約，也不提供法律建議。可以保存多份確認單，資料存在瀏覽器，可匯出 .json 備份換電腦使用。
+
+## 相關連結
+
+- [Dong Tools](https://tools.donglinphoto.com/)：Dong Lin Photo 免費提供的接案文件與照片工具總站
+- [Dong Lin Photo（楊東霖攝影）](https://donglinphoto.com)：工具作者，活動、舞台與記者會攝影
+- [作品集](https://donglinphoto.com/works)
+- [預約與詢價](https://donglinphoto.com/booking)
