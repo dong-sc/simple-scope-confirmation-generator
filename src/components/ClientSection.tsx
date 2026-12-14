@@ -20,7 +20,6 @@ export function ClientSection({ data, onChange }: ClientSectionProps) {
           <input
             value={data.client.name}
             onChange={(event) => updateClient({ name: event.target.value })}
-            placeholder="可留空"
           />
         </label>
         <label>
@@ -28,7 +27,6 @@ export function ClientSection({ data, onChange }: ClientSectionProps) {
           <input
             value={data.client.company}
             onChange={(event) => updateClient({ company: event.target.value })}
-            placeholder="可留空"
           />
         </label>
         <label>
@@ -36,7 +34,6 @@ export function ClientSection({ data, onChange }: ClientSectionProps) {
           <input
             value={data.client.taxId}
             onChange={(event) => updateClient({ taxId: event.target.value })}
-            placeholder="可留空"
           />
         </label>
         <label>
@@ -45,7 +42,6 @@ export function ClientSection({ data, onChange }: ClientSectionProps) {
             type="email"
             value={data.client.email}
             onChange={(event) => updateClient({ email: event.target.value })}
-            placeholder="可留空"
           />
         </label>
         <label>
@@ -53,7 +49,6 @@ export function ClientSection({ data, onChange }: ClientSectionProps) {
           <input
             value={data.client.phone}
             onChange={(event) => updateClient({ phone: event.target.value })}
-            placeholder="可留空"
           />
         </label>
         <CollapsibleFieldGroup title="地址、網站">
@@ -63,7 +58,6 @@ export function ClientSection({ data, onChange }: ClientSectionProps) {
               <input
                 value={data.client.address}
                 onChange={(event) => updateClient({ address: event.target.value })}
-                placeholder="可留空"
               />
             </label>
             <label className="span-two">
@@ -71,7 +65,6 @@ export function ClientSection({ data, onChange }: ClientSectionProps) {
               <input
                 value={data.client.website}
                 onChange={(event) => updateClient({ website: event.target.value })}
-                placeholder="可留空"
               />
             </label>
           </div>

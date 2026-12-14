@@ -101,7 +101,6 @@ export function ExcludedScopeEditor({ data, onChange }: ExcludedScopeEditorProps
                 <input
                   value={item.note}
                   onChange={(event) => updateItem(item.id, { note: event.target.value })}
-                  placeholder="可留空"
                 />
               </label>
               <label className="span-two">
