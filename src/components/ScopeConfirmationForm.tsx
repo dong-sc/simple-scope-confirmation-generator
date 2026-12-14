@@ -50,7 +50,6 @@ export function ScopeConfirmationForm({
                 onChange={(event) =>
                   update('confirmationNumber', event.target.value)
                 }
-                placeholder="可留空"
               />
             </label>
             <label>
@@ -68,7 +67,6 @@ export function ScopeConfirmationForm({
                 onChange={(event) =>
                   update('relatedQuoteNumber', event.target.value)
                 }
-                placeholder="可留空"
               />
             </label>
             <label>
@@ -83,7 +81,6 @@ export function ScopeConfirmationForm({
               <input
                 value={data.projectType}
                 onChange={(event) => update('projectType', event.target.value)}
-                placeholder="可留空"
               />
             </label>
           </div>

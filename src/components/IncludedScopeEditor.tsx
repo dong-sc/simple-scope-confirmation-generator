@@ -72,7 +72,6 @@ export function IncludedScopeEditor({ data, onChange }: IncludedScopeEditorProps
                   onChange={(event) =>
                     updateItem(item.id, { quantity: event.target.value })
                   }
-                  placeholder="可留空"
                 />
               </label>
               <label className="span-two">
@@ -91,7 +90,6 @@ export function IncludedScopeEditor({ data, onChange }: IncludedScopeEditorProps
                 <input
                   value={item.note}
                   onChange={(event) => updateItem(item.id, { note: event.target.value })}
-                  placeholder="可留空"
                 />
               </label>
             </div>

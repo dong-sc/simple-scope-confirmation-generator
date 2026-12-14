@@ -1,7 +1,9 @@
+import { ToolGuideFrame } from './ToolGuideFrame';
+
 // 使用說明與常見問題。放在 React 裡，讓頁尾能排在最後；建置時會一起預先輸出成靜態 HTML。
 export function ToolGuide() {
   return (
-    <section className="tool-guide-content" aria-label="服務範圍確認使用說明">
+    <ToolGuideFrame label="服務範圍確認使用說明">
       <h2>服務範圍確認可以做什麼？</h2>
       <p>開始工作前，把服務範圍、交付項目、修改規則與客戶需提供的資料整理成一份確認單。</p>
       <h2>三步使用方法</h2>
@@ -62,6 +64,6 @@ export function ToolGuide() {
           <span className="sr-only">（另開新分頁）</span>
         </a>
       </p>
-    </section>
+    </ToolGuideFrame>
   );
 }

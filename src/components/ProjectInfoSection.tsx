@@ -23,7 +23,6 @@ export function ProjectInfoSection({ data, onChange }: ProjectInfoSectionProps) 
             rows={3}
             value={data.projectBackground}
             onChange={(event) => update('projectBackground', event.target.value)}
-            placeholder="可留空"
           />
         </label>
         <label>

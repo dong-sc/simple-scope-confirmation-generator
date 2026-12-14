@@ -80,7 +80,6 @@ export function ClientMaterialsEditor({
                   onChange={(event) =>
                     updateItem(item.id, { dueDate: event.target.value })
                   }
-                  placeholder="可留空"
                 />
               </label>
               <label className="span-two">
@@ -98,7 +97,6 @@ export function ClientMaterialsEditor({
                 <input
                   value={item.note}
                   onChange={(event) => updateItem(item.id, { note: event.target.value })}
-                  placeholder="可留空"
                 />
               </label>
             </div>

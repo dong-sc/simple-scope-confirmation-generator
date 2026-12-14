@@ -83,7 +83,6 @@ export function DeliverablesEditor({ data, onChange }: DeliverablesEditorProps) 
                   onChange={(event) =>
                     updateItem(item.id, { quantity: event.target.value })
                   }
-                  placeholder="可留空"
                 />
               </label>
               <label>
@@ -93,7 +92,6 @@ export function DeliverablesEditor({ data, onChange }: DeliverablesEditorProps) 
                   onChange={(event) =>
                     updateItem(item.id, { deliveryTime: event.target.value })
                   }
-                  placeholder="可留空"
                 />
               </label>
               <label className="span-two">
@@ -101,7 +99,6 @@ export function DeliverablesEditor({ data, onChange }: DeliverablesEditorProps) 
                 <input
                   value={item.note}
                   onChange={(event) => updateItem(item.id, { note: event.target.value })}
-                  placeholder="可留空"
                 />
               </label>
             </div>

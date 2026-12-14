@@ -70,7 +70,6 @@ export function ProviderSection({ data, onChange }: ProviderSectionProps) {
           <input
             value={data.provider.name}
             onChange={(event) => updateProvider({ name: event.target.value })}
-            placeholder="可留空"
           />
         </label>
         <label>
@@ -78,7 +77,6 @@ export function ProviderSection({ data, onChange }: ProviderSectionProps) {
           <input
             value={data.provider.company}
             onChange={(event) => updateProvider({ company: event.target.value })}
-            placeholder="可留空"
           />
         </label>
         <label>
@@ -86,7 +84,6 @@ export function ProviderSection({ data, onChange }: ProviderSectionProps) {
           <input
             value={data.provider.taxId}
             onChange={(event) => updateProvider({ taxId: event.target.value })}
-            placeholder="可留空"
           />
         </label>
         <label>
@@ -141,7 +138,6 @@ export function ProviderSection({ data, onChange }: ProviderSectionProps) {
               <input
                 value={data.provider.address}
                 onChange={(event) => updateProvider({ address: event.target.value })}
-                placeholder="可留空"
               />
             </label>
             <label className="span-two">
@@ -149,7 +145,6 @@ export function ProviderSection({ data, onChange }: ProviderSectionProps) {
               <input
                 value={data.provider.website}
                 onChange={(event) => updateProvider({ website: event.target.value })}
-                placeholder="可留空"
               />
             </label>
           </div>

@@ -45,7 +45,6 @@ export function TimelinePaymentEditor({
             rows={3}
             value={data.timelinePaymentNote.milestones}
             onChange={(event) => updateTimeline({ milestones: event.target.value })}
-            placeholder="可留空"
           />
         </label>
         <label className="checkbox-field span-two">
