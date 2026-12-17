@@ -207,7 +207,7 @@ test('documents sort newest first and summarize for the list without amounts', (
   const c = doc({ issueDate: '2026-02-01' });
   assert.deepEqual(store.sortDocuments(adapter, [a, b, c]).map((d) => d.id), [b.id, c.id, a.id]);
   assert.deepEqual(store.summarizeDocument(adapter, b),
-    { id: b.id, date: '2026-12-02', sent: true, counterparty: '乙先生', amount: '' });
+    { id: b.id, date: '2026-12-02', sent: true, counterparty: '乙先生', amount: '', payment: '' });
   assert.equal(adapter.sensitiveNotice([b]), '');
 });
 
