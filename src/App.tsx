@@ -11,6 +11,7 @@ import { Header } from './components/Header';
 import { PrivacyNote } from './components/PrivacyNote';
 import { ScopeConfirmationForm } from './components/ScopeConfirmationForm';
 import { ScopeConfirmationPreview } from './components/ScopeConfirmationPreview';
+import { StartChecklist } from './components/StartChecklist';
 import { StorageNote } from './components/StorageNote';
 import { SupportSection } from './components/SupportSection';
 import { ToolGuide } from './components/ToolGuide';
@@ -18,6 +19,7 @@ import { useDocumentStore } from './hooks/useDocumentStore';
 import { showCaseworkNext } from './utils/casework';
 import { generateScopeConfirmationPlainText } from './utils/scopeText';
 import { documentFileName } from './utils/fileName';
+import { hasOwnPartyData } from './utils/documentStore';
 import { documentAdapter } from './utils/storage';
 
 export default function App() {
@@ -99,6 +101,14 @@ export default function App() {
             />
             {active ? (
               <>
+                <StartChecklist
+                  ownParty={documentAdapter.ownParty}
+                  counterpartyFallback={documentAdapter.counterpartyFallback}
+                  ownDone={hasOwnPartyData(documentAdapter, active)}
+                  counterpartyDone={Boolean(documentAdapter.counterpartyOf(active))}
+                  documentCount={documents.store.documents.length}
+                  storageKey={documentAdapter.storageKey}
+                />
                 <DocumentEditorHead
                   noun={noun}
                   title={
