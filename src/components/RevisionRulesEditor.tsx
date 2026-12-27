@@ -1,3 +1,4 @@
+import { NumberInput } from './NumberInput';
 import type {
   RevisionRules,
   ScopeConfirmationData,
@@ -6,15 +7,6 @@ import type {
 interface RevisionRulesEditorProps {
   data: ScopeConfirmationData;
   onChange: (data: ScopeConfirmationData) => void;
-}
-
-function parseNumberInput(value: string): number | '' {
-  if (value.trim() === '') {
-    return '';
-  }
-
-  const parsedValue = Number(value);
-  return Number.isFinite(parsedValue) ? Math.max(0, parsedValue) : 0;
 }
 
 export function RevisionRulesEditor({
@@ -34,15 +26,10 @@ export function RevisionRulesEditor({
       <div className="stacked-fields">
         <label>
           包含修改次數
-          <input
-            min="0"
-            type="number"
+          <NumberInput
             value={data.revisionRules.includedRevisionCount}
-            onChange={(event) =>
-              updateRules({
-                includedRevisionCount: parseNumberInput(event.target.value),
-              })
-            }
+            integer
+            onValue={(value) => updateRules({ includedRevisionCount: value })}
           />
         </label>
         <label>
